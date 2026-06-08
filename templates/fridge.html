@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冰箱管理 - 冰箱精灵</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo">🧊</div>
+            <span>冰箱精灵</span>
+        </div>
+        <div class="navbar-menu">
+            <a class="nav-link" data-page="index">首页</a>
+            <a class="nav-link active" data-page="fridge">冰箱管理</a>
+            <a class="nav-link" data-page="recommend">智能推荐</a>
+            <a class="nav-link" data-page="history">历史记录</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-avatar">{{ user.name[0] }}</div>
+                <span class="user-name">{{ user.name }}</span>
+            </div>
+            <button class="btn-logout" onclick="doLogout()">退出</button>
+        </div>
+    </nav>
+    
+    <!-- 主内容 -->
+    <main class="main-content">
+        <div class="container">
+            <h1 style="margin-bottom: 30px;">📦 冰箱管理</h1>
+            
+            <div class="fridge-page">
+                <!-- 当前冰箱内容 -->
+                <div class="glass-card fridge-current">
+                    <div class="fridge-title">
+                        <span>🧊</span>
+                        <span>我的冰箱</span>
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">({{ user.fridge|length }} 种食材)</span>
+                    </div>
+                    
+                    {% if user.fridge %}
+                    <div class="fridge-items">
+                        {% for item in user.fridge %}
+                        <div class="fridge-item" onclick="removeFromFridge('{{ item }}')">
+                            <span>{{ item }}</span>
+                            <span>×</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <p>冰箱空空如也，快去添加食材吧！</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- 食材选择 -->
+                <div class="glass-card ingredients-section">
+                    <h3>➕ 添加食材</h3>
+                    
+                    {% for category, items in categories.items() %}
+                    <div class="category-group">
+                        <div class="category-title">{{ category }}</div>
+                        <div class="ingredient-grid">
+                            {% for ing in items %}
+                            {% if ing.name in user.fridge %}
+                            <button class="ingredient-btn in-fridge" disabled>{{ ing.name }} ✓</button>
+                            {% else %}
+                            <button class="ingredient-btn" onclick="addToFridge('{{ ing.name }}')">{{ ing.name }}</button>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- 操作提示 -->
+            <div class="glass-card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 16px;">💡 使用提示</h3>
+                <ul style="color: var(--text-secondary); line-height: 2;">
+                    <li>• 点击食材按钮可添加到冰箱</li>
+                    <li>• 点击冰箱中的食材可移除</li>
+                    <li>• 添加足够多的食材后，系统会为你推荐可做的菜谱</li>
+                    <li>• 推荐算法基于你与其他用户的相似度（协同过滤）</li>
+                </ul>
+            </div>
+            
+            <!-- 推荐按钮 -->
+            <div style="text-align: center; margin-top: 40px;">
+                <a href="/recommend" class="btn btn-primary" style="padding: 16px 48px; font-size: 1.1rem;">
+                    ✨ 基于冰箱食材获取智能推荐
+                </a>
+            </div>
+        </div>
+    </main>
+    
+    <script src="/static/js/particles.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

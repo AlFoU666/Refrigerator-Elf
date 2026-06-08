@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录 - 冰箱精灵</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .stat-card .label {
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        .empty-history {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-history .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .rating-display {
+            display: flex;
+            gap: 2px;
+            color: var(--accent-color);
+        }
+        .rating-display .star {
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo">🧊</div>
+            <span>冰箱精灵</span>
+        </div>
+        <div class="navbar-menu">
+            <a class="nav-link" data-page="index">首页</a>
+            <a class="nav-link" data-page="fridge">冰箱管理</a>
+            <a class="nav-link" data-page="recommend">智能推荐</a>
+            <a class="nav-link active" data-page="history">历史记录</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-avatar">{{ user.name[0] }}</div>
+                <span class="user-name">{{ user.name }}</span>
+            </div>
+            <button class="btn-logout" onclick="doLogout()">退出</button>
+        </div>
+    </nav>
+    
+    <!-- 主内容 -->
+    <main class="main-content">
+        <div class="container">
+            <h1 style="margin-bottom: 30px;">📜 做菜历史</h1>
+            
+            <!-- 统计卡片 -->
+            <div class="history-stats">
+                <div class="stat-card">
+                    <div class="value">{{ history|length }}</div>
+                    <div class="label">做过的菜</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">
+                        {% if history %}
+                        {{ (history|sum(attribute='rating') / history|length)|round(1) }}
+                        {% else %}
+                        0
+                        {% endif %}
+                    </div>
+                    <div class="label">平均评分</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">
+                        {% if history %}
+                        {{ history|selectattr('rating', 'equalto', 5)|list|length }}
+                        {% else %}
+                        0
+                        {% endif %}
+                    </div>
+                    <div class="label">满分菜品</div>
+                </div>
+            </div>
+            
+            {% if history %}
+            <h2 class="section-title">最近做的菜</h2>
+            <div class="history-list">
+                {% for record in history %}
+                <div class="history-item" onclick="goToRecipe({{ record.recipe.id }})">
+                    <div class="history-recipe-info">
+                        <h3>{{ record.recipe.name }}</h3>
+                        <div class="history-meta">
+                            <span>{{ record.recipe.cuisine }}</span>
+                            <span>{{ record.recipe.difficulty }}</span>
+                            <span>{{ record.recipe.cooking_time }}分钟</span>
+                        </div>
+                    </div>
+                    <div class="history-rating">
+                        <div class="rating-display">
+                            {% for i in range(1, 6) %}
+                            <span class="star {{ 'active' if i <= record.rating else '' }}">★</span>
+                            {% endfor %}
+                        </div>
+                        <span style="margin-left: 12px; color: var(--text-muted); font-size: 0.9rem;">
+                            {{ record.date }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="glass-card empty-history">
+                <div class="icon">🍳</div>
+                <h3>还没有做菜记录</h3>
+                <p style="color: var(--text-secondary); margin-top: 12px;">
+                    开始做菜并评分，帮助系统更好地为你推荐！
+                </p>
+                <a href="/recommend" class="btn btn-primary" style="margin-top: 24px;">
+                    去获取推荐
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- 算法说明 -->
+            <div class="glass-card" style="margin-top: 40px;">
+                <h3 style="margin-bottom: 16px;">🤖 协同过滤推荐原理</h3>
+                <p style="color: var(--text-secondary); line-height: 1.8;">
+                    当你对菜谱评分后，系统会分析你与其他用户的评分偏好。
+                    如果你和用户A都喜欢相似的菜谱（比如都喜欢川菜、讨厌太甜的菜），
+                    那么系统会认为你们口味相近。当用户A给某个你没做过的菜打了高分，
+                    系统就会把这个菜推荐给你。这就是"基于用户的协同过滤"。
+                </p>
+                <ul style="color: var(--text-secondary); line-height: 2; margin-top: 16px;">
+                    <li>• <strong>你的评分</strong>：帮助系统了解你的口味偏好</li>
+                    <li>• <strong>相似用户</strong>：系统找到100位与你口味最相似的用户</li>
+                    <li>• <strong>智能推荐</strong>：综合相似用户的评分和你的食材情况推荐</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+    
+    <script src="/static/js/particles.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

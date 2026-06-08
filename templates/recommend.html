@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能推荐 - 冰箱精灵</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .algorithm-info {
+            background: linear-gradient(135deg, rgba(0, 210, 255, 0.1), rgba(124, 58, 237, 0.1));
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .algorithm-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+        .algorithm-info p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .match-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <div class="logo">🧊</div>
+            <span>冰箱精灵</span>
+        </div>
+        <div class="navbar-menu">
+            <a class="nav-link" data-page="index">首页</a>
+            <a class="nav-link" data-page="fridge">冰箱管理</a>
+            <a class="nav-link active" data-page="recommend">智能推荐</a>
+            <a class="nav-link" data-page="history">历史记录</a>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-avatar">{{ user.name[0] }}</div>
+                <span class="user-name">{{ user.name }}</span>
+            </div>
+            <button class="btn-logout" onclick="doLogout()">退出</button>
+        </div>
+    </nav>
+    
+    <!-- 主内容 -->
+    <main class="main-content">
+        <div class="container">
+            <h1 style="margin-bottom: 20px;">✨ 智能推荐</h1>
+            
+            <!-- 算法说明 -->
+            <div class="algorithm-info">
+                <h3>🤖 基于用户的协同过滤算法</h3>
+                <p>系统会根据你冰箱里的食材，以及你与其他用户的口味相似度，为你推荐最适合的菜谱</p>
+                <p class="match-info">参考了 {{ user.fridge|length }} 种冰箱食材 × 100位用户的历史数据</p>
+            </div>
+            
+            {% if user.fridge %}
+            <!-- 冰箱食材预览 -->
+            <div class="glass-card" style="margin-bottom: 30px;">
+                <h3 style="margin-bottom: 16px;">🧊 我的冰箱食材</h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for item in user.fridge %}
+                    <span class="tag" style="background: rgba(16, 185, 129, 0.2); color: var(--success-color);">
+                        {{ item }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if recommendations %}
+            <h2 class="section-title">🍽️ 为你推荐 {{ recommendations|length }} 道菜</h2>
+            <div id="recommendations-container">
+                <div class="recommendations-grid">
+                    {% for rec in recommendations %}
+                    <div class="recipe-card" onclick="goToRecipe({{ rec.recipe.id }})">
+                        <div class="recipe-header">
+                            <h3>{{ rec.recipe.name }}</h3>
+                            <span class="recipe-cuisine">{{ rec.recipe.cuisine }}</span>
+                        </div>
+                        <div class="recipe-info">
+                            <span class="difficulty {{ rec.recipe.difficulty }}">{{ rec.recipe.difficulty }}</span>
+                            <span class="cooking-time">⏱️ {{ rec.recipe.cooking_time }}分钟</span>
+                        </div>
+                        <div class="recipe-tags">
+                            {% for tag in rec.recipe.tags[:3] %}
+                            <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="recipe-score">
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: {{ (rec.score / 5 * 100)|round|int }}%"></div>
+                            </div>
+                            <span class="score-text">
+                                综合推荐指数 {{ (rec.score / 5 * 100)|round|int }}%
+                                <span class="match-info"> | 食材匹配 {{ rec.ingredient_match }}%</span>
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state glass-card">
+                <div style="font-size: 3rem; margin-bottom: 20px;">🧊</div>
+                <h3>冰箱食材不足</h3>
+                <p style="margin-top: 10px;">请先在冰箱中添加一些食材，系统才能为你推荐合适的菜谱</p>
+                <a href="/fridge" class="btn btn-primary" style="margin-top: 24px;">去添加食材</a>
+            </div>
+            {% endif %}
+            
+            <!-- 重新推荐按钮 -->
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-secondary" onclick="refreshRecommendations()">
+                    🔄 换一批推荐
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <script src="/static/js/particles.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

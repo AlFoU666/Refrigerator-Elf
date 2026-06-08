@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 冰箱精灵</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .login-logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .login-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+        .select-user-hint {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 30px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+    
+    <div class="login-page">
+        <div class="login-header">
+            <div class="login-logo">🧊</div>
+            <h1>冰箱精灵</h1>
+            <p class="login-subtitle">基于智能协同过滤的饮食推荐系统</p>
+        </div>
+        
+        <p class="select-user-hint">👇 选择一个用户开始体验</p>
+        
+        <div class="login-users">
+            {% for user in users %}
+            <div class="user-card" onclick="doLogin({{ user.id }})">
+                <div class="user-card-header">
+                    <div class="user-card-avatar">
+                        {{ user.name[0] }}
+                    </div>
+                    <div class="user-card-name">{{ user.name }}</div>
+                </div>
+                <div class="user-card-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ user.fridge|length }}</div>
+                        <div class="stat-label">冰箱食材</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ user.history|length }}</div>
+                        <div class="stat-label">做菜记录</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ user.preferences[:2]|join(', ') }}</div>
+                        <div class="stat-label">偏好</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <script src="/static/js/particles.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
